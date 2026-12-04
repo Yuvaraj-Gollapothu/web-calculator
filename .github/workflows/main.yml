@@ -12,19 +12,21 @@ jobs:
   build:
     name: this for 
     runs-on: ubuntu-latest
-    uses: actions/checkout@v4
+    
 
     steps:
+      - name: git clone
+        uses: actions/checkout@v4
       - name: install java
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
       - name: check maven version
-        run: mvn -vserion
+        run: mvn -version
       - name: do maven clean 
         run: mvn clean
-      -  name: do mvn test
+      - name: do mvn test
         run: mvn compile
       - name: do mvn test
         run: mvn test

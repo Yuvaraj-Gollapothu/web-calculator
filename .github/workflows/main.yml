@@ -1,1 +1,39 @@
+name: GIT
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+  
+jobs:
+  build:
+    name: this for 
+    runs-on: ubuntu-latest
+    uses: actions/checkout@v4
 
+    steps:
+      - name: install java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: check maven version
+        run: mvn -vserion
+      - name: do maven clean 
+        run: mvn clean
+      -  name: do mvn test
+        run: mvn compile
+      - name: do mvn test
+        run: mvn test
+      - name: maven build 
+        run: mvn package
+      - name: upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact-file
+          path: target/*.war
+          retention-days: 7
+    

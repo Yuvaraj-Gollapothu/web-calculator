@@ -18,6 +18,9 @@ jobs:
 
       - name: install java 17
         uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          jave-version: 17
 
       - name: check java version
         run: java -version

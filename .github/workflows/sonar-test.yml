@@ -1,0 +1,52 @@
+name: test sonar
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: build maven test and store
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: set up java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: check java, maven version
+        run: |
+          java -version
+          mvn -version
+
+      - name: mvn test
+        run: mvn -B clean verify
+
+      - name: build analyze and deploy
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+          -Dsonar.projectKey=vprofile \
+          -Dsonar.host.url=$SONAR_HOST_URL \
+          -Dsonar.token=$SONAR_TOKEN
+
+      - name: verify sonar qube report
+        run: |
+          test -f target/sonar/report-task.txt
+          cat target/sonar/report-task.txt
+
+      - name: Maven Package
+        run: mvn -B package -DskipTests
+
+      - name: Upload WAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: maven-build-artifact
+          path: target/*.war
+          retention-days: 7

@@ -41,6 +41,16 @@ jobs:
           test -f target/sonar/report-task.txt
           cat target/sonar/report-task.txt
 
+      - name: sonarqube quality gate
+        uses: SonarSource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          scanMetadataReportFile: target/sonar/report-task.txt
+          pollingTimeoutSec: 300    
+      
       - name: Maven Package
         run: mvn -B package -DskipTests
 
